@@ -1,6 +1,6 @@
 // Ensaio: guarda o app no aparelho para abrir sem internet.
 // Ao publicar uma versão nova, troque o número abaixo.
-const V='ensaio-v6';
+const V='ensaio-v7';
 const CORE=['./','./index.html','./livres.json','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./fontes/atkinson-hyperlegible-mono-latin-400-normal.woff2','./fontes/atkinson-hyperlegible-mono-latin-700-normal.woff2','./fontes/courier-prime-latin-400-normal.woff2','./fontes/courier-prime-latin-700-normal.woff2','./fontes/ibm-plex-mono-latin-400-normal.woff2','./fontes/ibm-plex-mono-latin-700-normal.woff2','./fontes/jetbrains-mono-latin-400-normal.woff2','./fontes/jetbrains-mono-latin-700-normal.woff2','./fontes/roboto-mono-latin-400-normal.woff2','./fontes/roboto-mono-latin-700-normal.woff2','./fontes/ubuntu-mono-latin-400-normal.woff2','./fontes/ubuntu-mono-latin-700-normal.woff2','./pdf/pdf.min.mjs','./pdf/pdf.worker.min.mjs'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='ensaio-ia').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

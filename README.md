@@ -15,7 +15,8 @@ App de ensaio musical que junta um leitor de cifras com um player de prática. F
 - **Cores:** fundo escuro e fundo escuro com letras laranja.
 - **Importar PDF** com texto e transformar em cifra (PDF escaneado não funciona).
 - **Fontes** da letra e negrito.
-- **Vozes:** divide a voz em centro, esquerda e direita; o metrônomo do separador segue a música.
+- **Naipes do coro:** divide a voz em soprano, contralto, tenor e baixo pela altura das notas (aproximado). O metrônomo do separador segue a música.
+- **Leitura no celular:** a letra não encolhe; linhas compridas quebram junto com os acordes.
 - **Backup:** salve e restaure suas cifras e agenda num arquivo.
 
 As cifras ficam guardadas só no aparelho (no navegador). Faça backup de vez em quando.
@@ -37,7 +38,7 @@ Abra uma vez com internet; depois ele funciona sem sinal.
 ## Arquivos
 
 - `index.html`: o app inteiro.
-- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v6'`.
+- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v7'`.
 - `manifest.webmanifest` e `icon-*.png`: nome e ícones do app instalado.
 - `livres.json`: canções de domínio público do repositório [pathawks/christmas-songs](https://github.com/pathawks/christmas-songs) (CC0).
 - `ia/`: arquivos do separador ([Spleeter](https://github.com/deezer/spleeter), da Deezer, e ONNX Runtime Web, ambos com licença MIT).

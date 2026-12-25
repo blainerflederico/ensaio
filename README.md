@@ -8,6 +8,8 @@ App de ensaio musical que junta um leitor de cifras com um player de prática. F
 - **Tom e capotraste**, botão para simplificar os acordes, diagramas de violão, fundo escuro e modo palco.
 - **Agenda:** programe as músicas de cada dia (culto, show, ensaio), em ordem.
 - **Player de prática:** velocidade e tom ajustáveis, loop A–B, metrônomo e mixer que reduz a voz (karaokê).
+- **Tirar acordes do áudio:** abra uma música e o app detecta tom, andamento e acordes, no próprio aparelho.
+- **Acervo livre:** canções de domínio público prontas para baixar, com o crédito da fonte.
 - **Backup:** salve e restaure suas cifras e agenda num arquivo.
 
 As cifras ficam guardadas só no aparelho (no navegador). Faça backup de vez em quando.
@@ -29,5 +31,6 @@ Abra uma vez com internet; depois ele funciona sem sinal.
 ## Arquivos
 
 - `index.html`: o app inteiro.
-- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v2'`.
+- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v3'`.
 - `manifest.webmanifest` e `icon-*.png`: nome e ícones do app instalado.
+- `livres.json`: canções de domínio público do repositório [pathawks/christmas-songs](https://github.com/pathawks/christmas-songs) (CC0).

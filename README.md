@@ -9,7 +9,6 @@ App de ensaio musical que junta um leitor de cifras com um player de prática. F
 - **Agenda:** programe as músicas de cada dia (culto, show, ensaio), em ordem.
 - **Player de prática:** velocidade e tom ajustáveis, loop A–B, metrônomo e mixer que reduz a voz (karaokê).
 - **Tirar acordes do áudio:** abra uma música e o app detecta tom, andamento e acordes, no próprio aparelho.
-- **Acervo livre:** canções de domínio público prontas para baixar, com o crédito da fonte.
 - **Separar instrumentos:** voz, bateria, baixo e outros, no próprio aparelho (baixa 64 MB na primeira vez).
 - **Metrônomo** junto da cifra, com andamento salvo por música.
 - **Cores:** fundo escuro e fundo escuro com letras laranja.
@@ -38,9 +37,8 @@ Abra uma vez com internet; depois ele funciona sem sinal.
 ## Arquivos
 
 - `index.html`: o app inteiro.
-- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v7'`.
+- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v8'`.
 - `manifest.webmanifest` e `icon-*.png`: nome e ícones do app instalado.
-- `livres.json`: canções de domínio público do repositório [pathawks/christmas-songs](https://github.com/pathawks/christmas-songs) (CC0).
 - `ia/`: arquivos do separador ([Spleeter](https://github.com/deezer/spleeter), da Deezer, e ONNX Runtime Web, ambos com licença MIT).
 - `pdf/`: leitor de PDF ([PDF.js](https://github.com/mozilla/pdf.js), licença Apache 2.0).
 - `fontes/`: fontes livres; a licença de cada uma está na pasta.

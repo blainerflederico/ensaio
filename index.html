@@ -271,7 +271,7 @@ body.stage #stageNav{display:flex}
   <div class="undo" id="undo" hidden><span id="undoN"></span><button id="undoB">Desfazer</button></div>
   <div class="sideb"><button class="pri" id="newB">Nova cifra</button><button id="bkS">Salvar backup</button><label class="fbtn">Restaurar backup<input type="file" id="bkR" accept=".json,application/json" hidden></label><label class="fbtn">Importar<input type="file" id="ifile" accept=".pdf,.txt,.cho,.chopro,.chordpro,.pro,text/plain,application/pdf" hidden></label></div>
   <p class="note" id="bkN">Suas cifras ficam salvas neste aparelho. Salve um backup de vez em quando.</p>
-  <div class="ver"><span id="verN">Versão 7</span><button id="verB">Atualizar app</button></div>
+  <div class="ver"><span id="verN">Versão 8</span><button id="verB">Atualizar app</button></div>
  </aside>
  <section class="stand">
   <div class="tool">
@@ -444,8 +444,6 @@ function render(){
  $('#delB').textContent='Excluir';delArm=false;metSong();
  renderList();layout();
 }
-let LIV=[];
-function baixa(id){const x=LIV.find(v=>v.id===id);if(!x)return;const c=fromChordPro(x.cho);DB.songs.push({id:'livre-'+x.id,title:x.title,artist:x.artist,text:c.text.trim(),fonte:x.fonte,tr:0,capo:0,size:17,speed:3});open('livre-'+x.id)}
 const byTitle=(a,b)=>a.title.localeCompare(b.title,'pt');
 function keyOf(s){const k=detectKey(s.text);return k?tc(k,s.tr,flatsFor(k,s.tr,s.text)):''}
 function fmtD(d){if(!d)return 'Sem data';const [y,m,dd]=d.split('-').map(Number);return (d===today()?'Hoje, ':'')+new Date(y,m-1,dd).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})}
@@ -457,10 +455,7 @@ function renderList(){
  const q=$('#q').value.trim().toLowerCase(),L=act();
  let items=[...DB.songs].sort(byTitle);
  if(q)items=items.filter(s=>(s.title+' '+(s.artist||'')).toLowerCase().includes(q));
- $('#list').innerHTML=items.length?items.map(s=>{if(S.del===s.id)return `<div class="it ask" data-id="${esc(s.id)}"><div class="t"><b>Excluir ${esc(s.title)}?</b></div><button class="sim" data-a="sim">Excluir</button><button data-a="nao">Cancelar</button></div>`;const inL=!!L&&L.items.includes(s.id);return `<div class="it${s.id===DB.cur?' cur':''}" data-id="${esc(s.id)}"><div class="t"><b>${esc(s.title)}</b><small>${esc(s.artist||'')}</small></div>${L?`<button class="add${inL?' on':''}" data-a="add" aria-label="${inL?'Tirar do dia':'Adicionar ao dia'}">${inL?'✓':'+'}</button>`:''}<button class="del" data-a="del" aria-label="Excluir ${esc(s.title)}"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>`}).join(''):(LIV.length?'':'<p class="empty">Nada encontrado.</p>');
- const lv=LIV.filter(x=>!DB.songs.some(y=>y.id==='livre-'+x.id)&&(!q||(x.title+' '+x.artist).toLowerCase().includes(q)));
- if(lv.length)$('#list').insertAdjacentHTML('beforeend','<div class="sec">Acervo livre (domínio público)</div>'+lv.map(x=>`<div class="it" data-livre="${esc(x.id)}"><div class="t"><b>${esc(x.title)}</b><small>${esc(x.artist)}</small></div><button>Baixar</button></div>`).join(''));
- else if(!items.length&&LIV.length)$('#list').innerHTML='<p class="empty">Nada encontrado.</p>';
+ $('#list').innerHTML=items.length?items.map(s=>{if(S.del===s.id)return `<div class="it ask" data-id="${esc(s.id)}"><div class="t"><b>Excluir ${esc(s.title)}?</b></div><button class="sim" data-a="sim">Excluir</button><button data-a="nao">Cancelar</button></div>`;const inL=!!L&&L.items.includes(s.id);return `<div class="it${s.id===DB.cur?' cur':''}" data-id="${esc(s.id)}"><div class="t"><b>${esc(s.title)}</b><small>${esc(s.artist||'')}</small></div>${L?`<button class="add${inL?' on':''}" data-a="add" aria-label="${inL?'Tirar do dia':'Adicionar ao dia'}">${inL?'✓':'+'}</button>`:''}<button class="del" data-a="del" aria-label="Excluir ${esc(s.title)}"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>`}).join(''):(q?'<p class="empty">Nada encontrado.</p>':'<p class="empty">Nenhuma cifra ainda. Toque em Nova cifra.</p>');
 }
 function renderAgenda(){
  const L=act(),ls=[...DB.lists].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
@@ -568,7 +563,7 @@ $('#undoB').onclick=()=>{if(!volta)return;DB.songs.splice(volta.i,0,volta.s);vol
 $('#tabS').onclick=()=>{S.tab='songs';$('#tabS').classList.add('on');$('#tabR').classList.remove('on');renderList()};
 $('#tabR').onclick=()=>{S.tab='rep';$('#tabR').classList.add('on');$('#tabS').classList.remove('on');renderList()};
 $('#q').oninput=renderList;
-$('#list').onclick=e=>{const it=e.target.closest('.it');if(!it)return;if(it.dataset.livre)return baixa(it.dataset.livre);const id=it.dataset.id,a=e.target.closest('button')?.dataset.a;if(a==='add')toggleInDay(id);else if(a==='del'){S.del=id;renderList()}else if(a==='nao'){S.del=null;renderList()}else if(a==='sim')apagar(id);else if(!it.classList.contains('ask'))open(id)};
+$('#list').onclick=e=>{const it=e.target.closest('.it');if(!it)return;const id=it.dataset.id,a=e.target.closest('button')?.dataset.a;if(a==='add')toggleInDay(id);else if(a==='del'){S.del=id;renderList()}else if(a==='nao'){S.del=null;renderList()}else if(a==='sim')apagar(id);else if(!it.classList.contains('ask'))open(id)};
 $('#libT').onclick=()=>{S.del=null;renderList();document.body.classList.toggle('lib')};
 document.addEventListener('click',e=>{if(document.body.classList.contains('lib')&&!e.target.closest('#side,#libT')&&e.target.isConnected)document.body.classList.remove('lib')});
 
@@ -1035,7 +1030,6 @@ $('#verB').onclick=async()=>{$('#verN').textContent='Atualizando…';try{const r
 try{navigator.storage?.persist?.()}catch(e){}
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 let instEv=null;
-fetch('livres.json').then(r=>r.json()).then(j=>{LIV=j;renderList()}).catch(()=>{});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#instB').hidden=false});
 $('#instB').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;$('#instB').hidden=true};
 addEventListener('appinstalled',()=>{$('#instB').hidden=true});

@@ -9,7 +9,8 @@ App de ensaio musical que junta um leitor de cifras com um player de prática. F
 - **Agenda:** programe as músicas de cada dia (culto, show, ensaio), em ordem.
 - **Player de prática:** velocidade e tom ajustáveis, loop A–B, metrônomo e mixer que reduz a voz (karaokê).
 - **Tirar acordes do áudio:** abra uma música e o app detecta tom, andamento e acordes, no próprio aparelho.
-- **Separar instrumentos:** voz, bateria, baixo e outros, no próprio aparelho (baixa 64 MB na primeira vez).
+- **Separar instrumentos:** voz, bateria, baixo, violão e guitarra, teclado, e metais e outros, no próprio aparelho (baixa 66 MB na primeira vez). O modo rápido faz 4 faixas.
+- **Áudios salvos:** as músicas abertas e as faixas separadas ficam na aba Áudios e abrem sem internet. O backup não inclui os áudios.
 - **Metrônomo** junto da cifra, com andamento salvo por música.
 - **Cores:** fundo escuro e fundo escuro com letras laranja.
 - **Importar PDF** com texto e transformar em cifra (PDF escaneado não funciona).
@@ -37,8 +38,8 @@ Abra uma vez com internet; depois ele funciona sem sinal.
 ## Arquivos
 
 - `index.html`: o app inteiro.
-- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v9'`.
+- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v10'`.
 - `manifest.webmanifest` e `icon-*.png`: nome e ícones do app instalado.
-- `ia/`: arquivos do separador ([Spleeter](https://github.com/deezer/spleeter), da Deezer, e ONNX Runtime Web, ambos com licença MIT).
+- `ia/`: arquivos do separador ([Demucs](https://github.com/facebookresearch/demucs), da Meta, [Spleeter](https://github.com/deezer/spleeter), da Deezer, e ONNX Runtime Web, todos com licença MIT).
 - `pdf/`: leitor de PDF ([PDF.js](https://github.com/mozilla/pdf.js), licença Apache 2.0).
 - `fontes/`: fontes livres; a licença de cada uma está na pasta.

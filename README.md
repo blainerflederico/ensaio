@@ -37,7 +37,7 @@ Abra uma vez com internet; depois ele funciona sem sinal.
 ## Arquivos
 
 - `index.html`: o app inteiro.
-- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v8'`.
+- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v9'`.
 - `manifest.webmanifest` e `icon-*.png`: nome e ícones do app instalado.
 - `ia/`: arquivos do separador ([Spleeter](https://github.com/deezer/spleeter), da Deezer, e ONNX Runtime Web, ambos com licença MIT).
 - `pdf/`: leitor de PDF ([PDF.js](https://github.com/mozilla/pdf.js), licença Apache 2.0).

@@ -79,7 +79,9 @@ main{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:0}
 .sheet{flex:1;position:relative;overflow:auto;padding:20px max(16px,4vw) 40vh;font-family:var(--fl,"JetBrains Mono"),ui-monospace,monospace;line-height:1.45;white-space:pre;background:var(--bg);color:var(--ink)}
 #flow{font-size:var(--fs,17px)}
 .sheet.paged{overflow:hidden;padding:18px 28px 0;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}
-.sheet.paged #flow{column-fill:auto;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+.sheet.paged #flow{column-fill:auto;transition:transform .32s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.saindo{position:absolute;pointer-events:none;column-fill:auto;font-size:var(--fs,17px);transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+.sheet.neg .saindo{font-weight:700}
 .pair,.ln{break-inside:avoid}
 .edge{position:absolute;top:0;bottom:0;width:28px;display:none;align-items:center;justify-content:center;color:var(--ch);opacity:.8;pointer-events:none}
 .edge.pisca{background:var(--line)}
@@ -271,7 +273,7 @@ body.stage #stageNav{display:flex}
   <div class="undo" id="undo" hidden><span id="undoN"></span><button id="undoB">Desfazer</button></div>
   <div class="sideb"><button class="pri" id="newB">Nova cifra</button><button id="bkS">Salvar backup</button><label class="fbtn">Restaurar backup<input type="file" id="bkR" accept=".json,application/json" hidden></label><label class="fbtn">Importar<input type="file" id="ifile" accept=".pdf,.txt,.cho,.chopro,.chordpro,.pro,text/plain,application/pdf" hidden></label></div>
   <p class="note" id="bkN">Suas cifras ficam salvas neste aparelho. Salve um backup de vez em quando.</p>
-  <div class="ver"><span id="verN">Versão 8</span><button id="verB">Atualizar app</button></div>
+  <div class="ver"><span id="verN">Versão 9</span><button id="verB">Atualizar app</button></div>
  </aside>
  <section class="stand">
   <div class="tool">
@@ -283,7 +285,7 @@ body.stage #stageNav{display:flex}
    <div class="grp"><span>Capo</span><select id="capo" aria-label="Capotraste"></select></div>
    <div class="grp"><button id="simpB">Simplificar</button><button id="diagB" class="on">Acordes</button></div>
    <div class="grp"><button id="fsD" aria-label="Diminuir letra">A−</button><button id="fsU" aria-label="Aumentar letra">A+</button></div>
-   <div class="grp seg"><button id="mPg">Páginas</button><button id="mSc">Rolagem</button></div>
+   <div class="grp seg"><button id="mPg">Slides</button><button id="mSc">Rolagem</button></div>
    <div class="grp" id="gCols"><select id="cols" aria-label="Colunas"><option value="auto">Colunas: auto</option><option value="1">1 coluna</option><option value="2">2 colunas</option><option value="3">3 colunas</option></select></div>
    <div class="grp" id="gScr"><button id="scB"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Rolar</button><input type="range" id="scV" min="1" max="10" value="3" style="width:90px" aria-label="Velocidade da rolagem"></div>
    <div class="grp"><label style="font-size:14px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="follow">Seguir áudio</label></div>
@@ -391,7 +393,7 @@ const cur=()=>DB.songs.find(s=>s.id===DB.cur)||DB.songs[0];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 if(!Array.isArray(DB.lists)){DB.lists=[{id:'l'+Date.now().toString(36),name:'Repertório do dia',date:today(),items:(DB.set||[]).slice()}]}
 delete DB.set;
-DB.prefs=Object.assign({mode:'pages',cols:'auto',tema:DB.prefs?.night?'escuro':'auto',letra:'JetBrains Mono',neg:false},DB.prefs||{});delete DB.prefs.night;let temaMeu=false;
+DB.prefs=Object.assign({mode:'pages',cols:'auto',tema:DB.prefs?.night?'escuro':'auto',letra:'JetBrains Mono',neg:false},DB.prefs||{});delete DB.prefs.night;if(!DB.prefs.slides){DB.prefs.mode='pages';DB.prefs.slides=1}let temaMeu=false;
 DB.active=(DB.lists.find(l=>l.date===today())||DB.lists.find(l=>l.id===DB.active)||DB.lists[0]||{}).id||null;
 const act=()=>DB.lists.find(l=>l.id===DB.active);
 const S={tab:'songs',simple:false,diag:innerWidth>760,scroll:false,semi:0,link:true,acc:0};
@@ -516,10 +518,10 @@ function navList(){const L=act(),ids=DB.songs.map(s=>s.id);return L&&L.items.inc
 function pgUI(){const l=navList(),i=l.indexOf(DB.cur),nx=DB.songs.find(s=>s.id===l[i+1]),last=PG.page>=PG.pages-1;
  $('#pgi').textContent=`${PG.page+1} / ${PG.pages}`+(last&&nx?` · a seguir: ${nx.title}`:'');
  $('#eL').classList.toggle('off',PG.page===0&&i<=0);$('#eR').classList.toggle('off',last&&!nx)}
-function vira(d){const pg=DB.prefs.mode==='pages',e=$(d>0?'#eR':'#eL');e.classList.add('pisca');setTimeout(()=>e.classList.remove('pisca'),160);
+function vira(d){const pg=DB.prefs.mode==='pages',e=$(d>0?'#eR':'#eL');if(!pg){e.classList.add('pisca');setTimeout(()=>e.classList.remove('pisca'),160);}
  if(pg){if(d>0?PG.page<PG.pages-1:PG.page>0)return go(PG.page+d)}
  else{const max=sheet.scrollHeight-sheet.clientHeight;if(d>0?sheet.scrollTop<max-4:sheet.scrollTop>4)return sheet.scrollBy({top:d*sheet.clientHeight*.85,behavior:'smooth'})}
- if(!step(d,d<0))$('#pgi').textContent=d>0?'Fim. Não há próxima música.':'Esta é a primeira página.'}
+ if(!step(d,d<0)){if(pg)go(PG.page);$('#pgi').textContent=d>0?'Fim. Não há próxima música.':'Esta é a primeira página.'}}
 const next=()=>vira(1),prev=()=>vira(-1);
 function prefUI(){const p=DB.prefs.mode==='pages';$('#mPg').classList.toggle('on',p);$('#mSc').classList.toggle('on',!p);$('#gCols').hidden=!p;$('#gScr').hidden=p;$('#cols').value=DB.prefs.cols;$('#tema').value=DB.prefs.tema;$('#letra').value=DB.prefs.letra;$('#negB').classList.toggle('on',DB.prefs.neg);sheet.classList.toggle('neg',DB.prefs.neg);sheet.style.setProperty('--fl','"'+DB.prefs.letra+'"')}
 const setMode=m=>{DB.prefs.mode=m;S.scroll=false;$('#scB').classList.remove('on');document.body.classList.remove('imm');PG.page=0;sheet.scrollTop=0;save();layout()};
@@ -547,9 +549,15 @@ $('#scV').oninput=e=>{cur().speed=+e.target.value;save()};
 function showChord(c){const d=[...document.querySelectorAll('.dg')].find(x=>x.dataset.c===c.dataset.c);if(!d){S.diag=true;render();if(!document.querySelector('.dg'))return;return showChord(c)}d.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});d.classList.add('flash');setTimeout(()=>d.classList.remove('flash'),900)};
 let pd=null;
 sheet.addEventListener('pointerdown',e=>{pd=e.isPrimary?{x:e.clientX,y:e.clientY,t:Date.now(),l:document.body.classList.contains('lib')}:null});
-sheet.addEventListener('pointercancel',()=>{pd=null});
-sheet.addEventListener('pointerup',e=>{if(!pd||pd.l)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y,tap=Math.hypot(dx,dy)<28&&Date.now()-pd.t<900,c=e.target.closest('.c'),pg=DB.prefs.mode==='pages';pd=null;
- if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)*1.2)return vira(dx<0?1:-1);
+/* o slide acompanha o dedo; nas pontas ele resiste */
+const solta=()=>{if(pd?.arr){flow.style.transition='';go(PG.page)}pd=null;PG.dx=0};
+sheet.addEventListener('pointercancel',solta);
+sheet.addEventListener('pointermove',e=>{if(!pd||pd.l||!e.isPrimary||DB.prefs.mode!=='pages')return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;
+ if(!pd.arr){if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.2)return;pd.arr=true;pd.x0=dx>0?12:-12;try{sheet.setPointerCapture(e.pointerId)}catch(x){}}
+ const l=navList(),i=l.indexOf(DB.cur),tem=dx<0?PG.page<PG.pages-1||i<l.length-1:PG.page>0||i>0;PG.dx=(dx-pd.x0)*(tem?1:.25);flow.style.transition='none';flow.style.transform=`translateX(${-PG.page*PG.stride+PG.dx}px)`});
+sheet.addEventListener('pointerup',e=>{if(!pd||pd.l){pd=null;return}const dx=e.clientX-pd.x,dy=e.clientY-pd.y,ms=Date.now()-pd.t,arr=pd.arr,tap=!arr&&Math.hypot(dx,dy)<28&&ms<900,c=e.target.closest('.c'),pg=DB.prefs.mode==='pages';
+ if(arr){flow.style.transition='';const passa=Math.abs(dx)>sheet.clientWidth*.22||(Math.abs(dx)>30&&Math.abs(dx)/ms>.35);if(passa){pd=null;if(vira(dx<0?1:-1)===false)go(PG.page);PG.dx=0}else solta();return}
+ pd=null;if(!pg&&Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)*1.2)return void vira(dx<0?1:-1);
  if(!tap)return;const r=sheet.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width;
  if(fx<.36)prev();else if(fx>.64)next();else if(c)showChord(c);else if(pg){const o=document.body.classList.toggle('imm');if(o)setTimeout(()=>{if(document.body.classList.contains('imm'))$('#pgi').textContent='Toque no meio para voltar os botões'},250)}});
 $('#repB').onclick=()=>cur()&&toggleInDay(cur().id);
@@ -570,7 +578,11 @@ document.addEventListener('click',e=>{if(document.body.classList.contains('lib')
 /* palco */
 const nav=$('#stageNav');
 nav.innerHTML='<button id="pvB">‹ Música</button><button id="nxB">Música ›</button><button id="stM">♩</button><button id="exB">Sair</button>';
-function step(d,atEnd){const list=navList(),i=list.indexOf(DB.cur),j=i+d;if(j<0||j>=list.length)return false;open(list[j],atEnd);return true}
+function step(d,atEnd){const list=navList(),i=list.indexOf(DB.cur),j=i+d;if(j<0||j>=list.length)return false;if(DB.prefs.mode!=='pages'){open(list[j],atEnd);return true}
+ /* troca de música como slide: a atual sai por um lado e a outra entra pelo outro */
+ document.querySelectorAll('.saindo').forEach(x=>x.remove());const g=flow.cloneNode(true),W=PG.stride,x0=PG.dx||0,y=flow.offsetTop,l=flow.offsetLeft,w=flow.clientWidth,p0=-PG.page*W;g.removeAttribute('id');g.classList.add('saindo');g.setAttribute('aria-hidden','true');g.style.transition='none';
+ open(list[j],atEnd);g.style.left=l+'px';g.style.top=y+'px';g.style.width=w+'px';g.style.transform=`translateX(${p0+x0}px)`;sheet.append(g);
+ const alvo=-PG.page*PG.stride;flow.style.transition='none';flow.style.transform=`translateX(${alvo+d*W+x0}px)`;void flow.offsetWidth;flow.style.transition=g.style.transition='';flow.style.transform=`translateX(${alvo}px)`;g.style.transform=`translateX(${p0-d*W}px)`;setTimeout(()=>g.remove(),380);return true}
 $('#pvB').onclick=()=>step(-1);$('#nxB').onclick=()=>step(1);
 const stage=on=>{document.body.classList.toggle('stage',on);document.body.classList.remove('imm');requestAnimationFrame(layout);nav.style.display=on?'flex':'none';try{on?document.documentElement.requestFullscreen?.().catch(()=>{}):document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
 $('#stageB').onclick=()=>stage(true);$('#exB').onclick=()=>stage(false);

@@ -1,1 +1,33 @@
-# ensaio
+# Ensaio
+
+App de ensaio musical que junta um leitor de cifras com um player de prática. Funciona no navegador e pode ser instalado no celular, inclusive para usar sem internet.
+
+## O que ele faz
+
+- **Cifras em páginas:** toque na lateral direita ou esquerda (ou arraste o dedo) para virar a página. Na última página, o próximo toque abre a próxima música do dia.
+- **Tom e capotraste**, botão para simplificar os acordes, diagramas de violão, fundo escuro e modo palco.
+- **Agenda:** programe as músicas de cada dia (culto, show, ensaio), em ordem.
+- **Player de prática:** velocidade e tom ajustáveis, loop A–B, metrônomo e mixer que reduz a voz (karaokê).
+- **Backup:** salve e restaure suas cifras e agenda num arquivo.
+
+As cifras ficam guardadas só no aparelho (no navegador). Faça backup de vez em quando.
+
+## Publicar com GitHub Pages
+
+1. No repositório, abra **Settings** e depois **Pages**.
+2. Em **Source**, escolha **Deploy from a branch**.
+3. Em **Branch**, escolha **main** e **/ (root)**, e toque em **Save**.
+4. Em 1 ou 2 minutos o endereço aparece no topo da página (algo como `https://USUARIO.github.io/ensaio/`).
+
+## Instalar no celular
+
+- **Android:** abra o endereço no Chrome e toque em **Instalar** (ou ⋮ e depois **Instalar app**).
+- **iPhone:** abra no **Safari**, toque em Compartilhar e depois em **Adicionar à Tela de Início**.
+
+Abra uma vez com internet; depois ele funciona sem sinal.
+
+## Arquivos
+
+- `index.html`: o app inteiro.
+- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v1'`.
+- `manifest.webmanifest` e `icon-*.png`: nome e ícones do app instalado.

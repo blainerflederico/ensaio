@@ -29,5 +29,5 @@ Abra uma vez com internet; depois ele funciona sem sinal.
 ## Arquivos
 
 - `index.html`: o app inteiro.
-- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v1'`.
+- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v2'`.
 - `manifest.webmanifest` e `icon-*.png`: nome e ícones do app instalado.

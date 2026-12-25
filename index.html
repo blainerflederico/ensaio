@@ -136,6 +136,11 @@ footer.shut .mix{display:none}
 .dlg{background:var(--bg);border-radius:14px;padding:20px;width:min(760px,100%);max-height:100%;overflow:auto;display:grid;gap:10px}
 .dlg h2{margin:0;font-size:24px;letter-spacing:-.02em}
 .dlg p{margin:0;color:var(--mute);font-size:14px}
+.srch{display:grid;gap:8px;background:var(--side);border-radius:12px;padding:12px}
+.srch .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.srch a.fbtn{color:var(--ink);text-decoration:none}
+.srch a.fbtn.main{background:var(--vi);border-color:var(--vi);color:#fff}
+.srch a[aria-disabled=true]{opacity:.45}
 .dlg a{color:var(--vi)}
 .dlg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .dlg label{display:grid;gap:4px;font-size:14px;font-weight:600}
@@ -229,7 +234,13 @@ body.stage #stageNav{display:flex}
 <div class="ov" id="ov" hidden>
  <form class="dlg" id="form">
   <h2 id="fT">Nova cifra</h2>
-  <p>Abra a música no <a href="https://www.cifraclube.com.br/" target="_blank" rel="noopener">Cifra Clube</a>, selecione a cifra, copie e cole abaixo. Também aceita o formato ChordPro, com acordes entre colchetes.</p>
+  <div class="srch" id="srch">
+   <label>Buscar na internet<input type="search" id="wq" placeholder="Nome da música e artista" autocomplete="off"></label>
+   <div class="row"><a class="fbtn main" id="wCC" target="_blank" rel="noopener">No Cifra Clube</a><a class="fbtn" id="wGo" target="_blank" rel="noopener">Em toda a internet</a></div>
+   <p>Abra o resultado, copie a cifra no site e volte aqui para colar.</p>
+   <button type="button" id="pasteB">Colar cifra copiada</button>
+   <p id="pasteN" role="status" hidden></p>
+  </div>
   <div class="two"><label>Música<input type="text" id="fTi" required></label><label>Artista<input type="text" id="fAr"></label></div>
   <label>Cifra<textarea id="fTx" spellcheck="false" placeholder="Tom: G&#10;&#10;[Intro] G  D  Em  C&#10;&#10;G              D&#10;  Primeira linha da letra"></textarea></label>
   <div class="act"><button type="button" id="fC">Cancelar</button><button class="pri" type="submit">Salvar</button></div>
@@ -450,7 +461,30 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,sele
 
 /* ---------- editor / importação ---------- */
 let editId=null;
-function dialog(s){editId=s?s.id:null;$('#fT').textContent=s?'Editar cifra':'Nova cifra';$('#fTi').value=s?.title||'';$('#fAr').value=s?.artist||'';$('#fTx').value=s?.text||'';$('#ov').hidden=false;$('#fTi').focus()}
+function dialog(s){editId=s?s.id:null;$('#fT').textContent=s?'Editar cifra':'Nova cifra';$('#fTi').value=s?.title||'';$('#fAr').value=s?.artist||'';$('#fTx').value=s?.text||'';$('#srch').hidden=!!s;$('#wq').value='';note('');links();$('#ov').hidden=false;(s?$('#fTi'):$('#wq')).focus()}
+/* busca na internet: abre o site de origem; a pessoa copia e cola */
+function links(){const q=$('#wq').value.trim(),e=encodeURIComponent;
+ [['#wCC','cifra '+q+' site:cifraclube.com.br'],['#wGo','cifra '+q]].forEach(([id,t])=>{const a=$(id);if(q){a.href='https://www.google.com/search?q='+e(t);a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true')}})}
+$('#wq').oninput=links;
+$('#wq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if($('#wCC').href)$('#wCC').click()}};
+const note=t=>{$('#pasteN').textContent=t;$('#pasteN').hidden=!t};
+function fillPasted(raw){
+ let ls=raw.replace(/\r/g,'').replace(/\u00a0/g,' ').replace(/\t/g,'    ').split('\n');
+ while(ls.length&&!ls[0].trim())ls.shift();
+ if(!ls.some(l=>lineKind(l)==='chords')&&!isCP(raw)){$('#fTx').value=ls.join('\n').trimEnd();note('Não encontrei acordes nesse texto. Confira se copiou a cifra inteira.');return}
+ const head=l=>l!==undefined&&l.trim()&&l.trim().length<=60&&lineKind(l)==='text'&&!/^\s*(tom|capo|afina)/i.test(l);
+ /* título e artista só quando as primeiras linhas vêm separadas do corpo */
+ const gap=ls.findIndex(l=>!l.trim()),first=ls.findIndex(l=>lineKind(l)==='chords'||lineKind(l)==='label'||/^\s*tom\s*:/i.test(l));
+ const n=Math.min(gap<0?9:gap,first<0?9:first);
+ if(!isCP(raw)&&(n===1||n===2)&&ls.slice(0,n).every(head)){
+  if(!$('#fTi').value.trim())$('#fTi').value=ls[0].trim();
+  if(n===2&&!$('#fAr').value.trim())$('#fAr').value=ls[1].trim();
+  ls=ls.slice(n);while(ls.length&&!ls[0].trim())ls.shift()}
+ $('#fTx').value=ls.join('\n').trimEnd();
+ note($('#fTi').value.trim()?'Cifra colada. Confira e toque em Salvar.':'Cifra colada. Falta o nome da música.');
+ if(!$('#fTi').value.trim())$('#fTi').focus()}
+$('#pasteB').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t.trim()){note('Não há nada copiado ainda.');return}fillPasted(t)}catch(e){note('O navegador não liberou a colagem. Toque e segure no campo Cifra e escolha Colar.');$('#fTx').focus()}};
+$('#fTx').addEventListener('paste',e=>{const t=e.clipboardData?.getData('text/plain');if(t&&!$('#fTx').value.trim()){e.preventDefault();fillPasted(t)}});
 $('#newB').onclick=()=>dialog(null);$('#editB').onclick=()=>cur()&&dialog(cur());$('#fC').onclick=()=>{$('#ov').hidden=true};
 function fromChordPro(t){let title='',artist='';const out=[];
  for(const l of t.split(/\r?\n/)){const d=l.match(/^\s*\{(\w+)\s*:?\s*(.*?)\}\s*$/);
@@ -576,6 +610,9 @@ let instEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#instB').hidden=false});
 $('#instB').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;$('#instB').hidden=true};
 addEventListener('appinstalled',()=>{$('#instB').hidden=true});
+/* recebe texto pelo Compartilhar do Android */
+{const sp=new URLSearchParams(location.search);if(sp.has('share')||sp.has('surl')){const t=sp.get('share')||'';history.replaceState(null,'',location.pathname);dialog(null);
+ if(/^\s*(https?:\/\/\S+)?\s*$/.test(t))note('Chegou só o link da página. Selecione o texto da cifra no site e compartilhe a seleção, ou copie e use Colar cifra copiada.');else fillPasted(t)}}
 $('#bkS').onclick=()=>{const blob=new Blob([JSON.stringify({app:'ensaio',v:1,salvo:new Date().toISOString(),songs:DB.songs,lists:DB.lists},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ensaio-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
  $('#bkN').textContent='Backup salvo em Downloads ('+pl(DB.songs.length,'música','músicas')+', '+pl(DB.lists.length,'dia','dias')+').'};

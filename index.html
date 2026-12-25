@@ -23,6 +23,8 @@
    TYPE Familjen Grotesk for the chrome, JetBrains Mono for the sheet so chords sit over their syllables
    LAYOUT laptop: library | sheet, desk across the bottom; phone: sheet full width, library as drawer, desk compact */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#141118);--ink:light-dark(#1b1622,#efeaf4);--mute:light-dark(#6b6475,#a59db0);--side:light-dark(#f4f1f8,#1c1824);--line:light-dark(#e3dde9,#2f2939);--ch:light-dark(#cf4a08,#ff8a4c);--vi:light-dark(#6a3fe0,#a98bff);--desk:#26143a;--desk2:#371f52;--dink:#f5eefe;--dmute:#bfaed3;--tang:#ff7a33}
+@supports not (color:light-dark(#fff,#000)){:root{--bg:#ffffff;--ink:#1b1622;--mute:#6b6475;--side:#f4f1f8;--line:#e3dde9;--ch:#cf4a08;--vi:#6a3fe0}:root[data-theme=dark]{--bg:#141118;--ink:#efeaf4;--mute:#a59db0;--side:#1c1824;--line:#2f2939;--ch:#ff8a4c;--vi:#a98bff}button.on{color:#fff}}
+@supports not (color:light-dark(#fff,#000)){@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141118;--ink:#efeaf4;--mute:#a59db0;--side:#1c1824;--line:#2f2939;--ch:#ff8a4c;--vi:#a98bff}}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -32,7 +34,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button,.fbtn{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-weight:600;font-size:15px}
 button:hover,.fbtn:hover{border-color:var(--vi)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.fbtn:focus-within{outline:2px solid var(--vi);outline-offset:2px}
-button.on{background:var(--vi);border-color:var(--vi);color:light-dark(#fff,#1b1030)}
+button.on{background:var(--vi);border-color:var(--vi);color:#fff;color:light-dark(#fff,#1b1030)}
 button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 input[type=text],input[type=search],input[type=number],input[type=date],select,textarea{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font-size:16px;min-height:40px}
 svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -60,7 +62,8 @@ main{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:0}
 .sideb{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
 .sec{padding:14px 10px 6px;font-size:13px;font-weight:700;color:var(--mute);border-top:1px solid var(--line)}
 .empty{color:var(--mute);padding:16px;font-size:14px}
-.stand{display:flex;flex-direction:column;min-height:0}
+.optT{display:none}
+.stand{overflow:hidden;display:flex;flex-direction:column;min-height:0}
 .tool{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px max(16px,2vw);border-bottom:1px solid var(--line)}
 .grp{display:flex;align-items:center;gap:6px}
 .grp>span{font-size:13px;color:var(--mute)}
@@ -169,6 +172,7 @@ footer.shut .mix{display:none}
 .dlg label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .dlg textarea{min-height:300px;font:14px/1.45 "JetBrains Mono",monospace;white-space:pre;overflow:auto}
 .dlg .act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.ver{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 12px;font-size:13px;color:var(--mute)}
 .note{font-size:13px;color:var(--mute);padding:0 12px 12px}
 body.stage .side,body.stage footer,body.stage .tool,body.stage .diags,body.stage .hb>*,body.stage .brand{display:none}
 body.stage main{grid-template-columns:minmax(0,1fr)}
@@ -180,8 +184,14 @@ body.stage #stageNav{display:flex}
  body.lib .side{transform:none;box-shadow:0 0 0 100vmax rgba(10,5,20,.45)}
  .only-sm{display:inline-flex}
  .hide-sm{display:none}
- .tool{flex-wrap:nowrap;overflow-x:auto}
+ .tool{gap:8px;max-height:52vh;max-height:52dvh;overflow-y:auto}
  .tool .grp{flex:none}
+ .tool .grp:nth-child(n+3):not(.optT){display:none}
+ body.opts .tool .grp:nth-child(n+3):not(.optT):not([hidden]){display:flex}
+ .optT{display:flex}
+ body.opts .diags,body.mixo .diags,body.mixo .tool,body.mixo .metbar{display:none}
+ .metbar{gap:6px;padding-block:6px}
+ .metbar input{width:64px}
  .mix{max-height:45vh;overflow:auto}
  .times span:nth-child(2){display:none}
  .r1{flex-wrap:wrap}
@@ -222,11 +232,13 @@ body.stage #stageNav{display:flex}
   <div class="undo" id="undo" hidden><span id="undoN"></span><button id="undoB">Desfazer</button></div>
   <div class="sideb"><button class="pri" id="newB">Nova cifra</button><button id="bkS">Salvar backup</button><label class="fbtn">Restaurar backup<input type="file" id="bkR" accept=".json,application/json" hidden></label><label class="fbtn">Importar<input type="file" id="ifile" accept=".txt,.cho,.chopro,.chordpro,.pro,text/plain" hidden></label></div>
   <p class="note" id="bkN">Suas cifras ficam salvas neste aparelho. Salve um backup de vez em quando.</p>
+  <div class="ver"><span id="verN">Versão 5</span><button id="verB">Atualizar app</button></div>
  </aside>
  <section class="stand">
   <div class="tool">
    <div class="grp"><span>Tom</span><button id="trD" aria-label="Meio tom abaixo">−</button><span class="key" id="keyV">G</span><button id="trU" aria-label="Meio tom acima">+</button></div>
    <div class="grp"><button id="metT">Metrônomo</button></div>
+   <div class="grp optT"><button id="optB" aria-expanded="false">Opções</button></div>
    <div class="grp"><select id="tema" aria-label="Cores da tela"><option value="auto">Cores: automático</option><option value="escuro">Fundo escuro</option><option value="laranja">Escuro, letras laranja</option></select></div>
    <div class="grp"><span>Capo</span><select id="capo" aria-label="Capotraste"></select></div>
    <div class="grp"><button id="simpB">Simplificar</button><button id="diagB" class="on">Acordes</button></div>
@@ -720,22 +732,22 @@ function sepWorker(){onmessage=async e=>{const{L,R,base}=e.data;try{
   const c=await caches.open('ensaio-ia').catch(()=>null),tot=64;let feito=0;
   const pega=async(n,mb)=>{const u=base+n;let r=c&&await c.match(u);if(!r){r=await fetch(u);if(!r.ok)throw new Error('rede');const rd=r.body.getReader(),ps=[];let k=0;for(;;){const{done,value}=await rd.read();if(done)break;ps.push(value);k+=value.length;postMessage({baixa:(feito+Math.min(mb,k/1048576))/tot})}
     const b=new Blob(ps);if(c)await c.put(u,new Response(b)).catch(()=>{});r=new Response(b)}feito+=mb;return r.arrayBuffer()};
-  const js=await pega('ort.wasm.min.js',.05),mjs=await pega('ort-wasm-simd-threaded.mjs',.03),wasm=await pega('ort-wasm-simd-threaded.wasm',10.7),mv=await pega('vocals.int8.onnx',25),ma=await pega('accompaniment.int8.onnx',25);
+  const js=await pega('ort.wasm.min.js',.05),mjs=await pega('ort-wasm-simd-threaded.mjs',.03),wasm=await pega('ort-wasm-simd-threaded.wasm',10.7),S=[];const modelo=async n=>new Uint8Array(await pega(n,25));let mv=await modelo('vocals.int8.onnx'),ma=await modelo('accompaniment.int8.onnx');
   postMessage({p:0});const U=(b,t)=>URL.createObjectURL(new Blob([b],{type:t}));importScripts(U(js,'text/javascript'));
   ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths={mjs:U(mjs,'text/javascript'),wasm:U(wasm,'application/wasm')};
-  const S=[];for(const m of[mv,ma])S.push(await ort.InferenceSession.create(new Uint8Array(m),{executionProviders:['wasm']}));
+  S.push(await ort.InferenceSession.create(mv,{executionProviders:['wasm']}));mv=null;S.push(await ort.InferenceSession.create(ma,{executionProviders:['wasm']}));ma=null;
   const out=await separarFaixas(L,R,async x=>{const o=[];for(const s of S){const r=await s.run({x:new ort.Tensor('float32',x,[2,1,512,1024])});o.push(r.y.data)}return o},p=>postMessage({p}));
   postMessage({out},out.flat().map(a=>a.buffer))}catch(x){postMessage({erro:String(x&&x.message||x)})}}}
 async function separar(){if(!curFile||sepW)return;stemsOff();const id=sepId,f=curFile;$('#stGo').textContent='Cancelar';const P=$('#stP');P.hidden=false;P.removeAttribute('value');stSay('Abrindo o áudio…');let trava=null;
  const fim=t=>{if(id===sepId){stemsOff();stSay(t)}};
- try{const b=await new OfflineAudioContext(2,44100,44100).decodeAudioData(await f.arrayBuffer());if(id!==sepId)return;
+ try{let b=await new OfflineAudioContext(2,44100,44100).decodeAudioData(await f.arrayBuffer());if(id!==sepId)return;
   if(b.duration>480)return fim('Este áudio passa de 8 minutos. Use uma música por vez.');
-  const L=b.getChannelData(0).slice(),R=b.numberOfChannels>1?b.getChannelData(1).slice():L.slice();
+  const L=b.getChannelData(0).slice(),R=b.numberOfChannels>1?b.getChannelData(1).slice():L.slice();b=null;
   try{trava=await navigator.wakeLock?.request('screen')}catch(e){}if(id!==sepId)return;
   const u=URL.createObjectURL(new Blob([separarFaixas.toString()+';('+sepWorker.toString()+')()'],{type:'text/javascript'})),t0=performance.now();sepW=new Worker(u);
   const r=await new Promise(ok=>{sepW.onmessage=e=>{const d=e.data;if(d.baixa!==undefined){P.value=d.baixa;stSay('Baixando o separador: '+Math.round(d.baixa*100)+'%. Só acontece uma vez.')}else if(d.p!==undefined){P.value=d.p;stSay(d.p?'Separando: '+Math.round(d.p*100)+'%. Deixe o app aberto.':'Preparando…')}else ok(d)};sepW.onerror=e=>ok({erro:e.message||'falha'});sepW.postMessage({L,R,base:new URL('ia/',location.href).href},[L.buffer,R.buffer])});
   URL.revokeObjectURL(u);if(id!==sepId)return;sepW.terminate();sepW=null;
-  if(r.erro)return fim(r.erro==='rede'||/fetch|network/i.test(r.erro)?'Não consegui baixar o separador. Confira a internet e tente de novo.':'Não consegui separar este áudio neste aparelho. Feche outros apps e tente com uma música mais curta.');
+  if(r.erro)return fim(r.erro==='rede'||/fetch|network/i.test(r.erro)?'Não consegui baixar o separador. Confira a internet e tente de novo.':'Não consegui separar este áudio neste aparelho. Feche outros apps e tente com uma música mais curta. (Erro: '+r.erro.slice(0,90)+')');
   stems=r.out;P.hidden=true;$('#stGo').hidden=true;$('#stSv').hidden=false;stSay('Pronto. M silencia o instrumento, S deixa só ele.');stemsUI()}
  catch(e){fim('Não consegui abrir este áudio.')}finally{trava?.release?.().catch(()=>{})}}
 function stemsUI(){$('#stR').innerHTML=NOMES.map((n,i)=>`<div class="stem"><span>${n}</span><input type="range" min="0" max="150" value="${Math.round(g4[i]*100)}" data-g="${i}" aria-label="Volume: ${n}"><button data-m="${i}" class="${mudo[i]?'on':''}" aria-label="Silenciar ${n}">M</button><button data-s="${i}" class="${solo[i]?'on':''}" aria-label="Só ${n}">S</button></div>`).join('')}
@@ -762,7 +774,8 @@ $('#aB').onclick=()=>{A=aud.currentTime;if(B!=null&&B<=A)B=null;loopUI()};
 $('#bB').onclick=()=>{if(A==null)A=0;B=Math.max(aud.currentTime,A+.5);loop=true;loopUI()};
 $('#lB').onclick=()=>{if(A==null)return;loop=!loop;loopUI()};
 $('#lC').onclick=()=>{A=B=null;loop=false;loopUI()};
-const mixSet=o=>{$('#dock').classList.toggle('shut',!o);$('#mixT').classList.toggle('on',o)};
+$('#optB').onclick=()=>{const o=document.body.classList.toggle('opts');$('#optB').classList.toggle('on',o);$('#optB').setAttribute('aria-expanded',o)};
+const mixSet=o=>{document.body.classList.toggle('mixo',o);$('#dock').classList.toggle('shut',!o);$('#mixT').classList.toggle('on',o)};
 $('#mixT').onclick=()=>mixSet($('#dock').classList.contains('shut'));mixSet(innerWidth>760&&innerHeight>900);
 
 /* metrônomo */
@@ -822,7 +835,10 @@ demo().catch(()=>{$('#tname').textContent='Abra um arquivo de áudio para pratic
 render();setSemi(cur()?.tr||0,true);mixApply();loopUI();
 
 /* ---------- app instalável ---------- */
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const sw=navigator.serviceWorker,tinha=!!sw.controller;let ja=false;
+ sw.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+ sw.addEventListener('controllerchange',()=>{if(!tinha||ja)return;ja=true;if(aud.paused&&$('#ov').hidden&&!stems&&!sepW)location.reload();else $('#verN').textContent='Há uma versão nova. Toque em Atualizar app.'})}
+$('#verB').onclick=async()=>{$('#verN').textContent='Atualizando…';try{const r=await fetch('index.html',{cache:'reload'});if(!r.ok)throw 0;const g=await navigator.serviceWorker.getRegistration();if(g)await g.update().catch(()=>{});location.reload()}catch(e){$('#verN').textContent='Sem internet. Tente de novo mais tarde.'}};
 try{navigator.storage?.persist?.()}catch(e){}
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 let instEv=null;

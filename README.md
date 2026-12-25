@@ -34,7 +34,7 @@ Abra uma vez com internet; depois ele funciona sem sinal.
 ## Arquivos
 
 - `index.html`: o app inteiro.
-- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v4'`.
+- `sw.js`: guarda o app no aparelho para abrir sem internet. Ao publicar uma versão nova, troque o número em `const V='ensaio-v5'`.
 - `manifest.webmanifest` e `icon-*.png`: nome e ícones do app instalado.
 - `livres.json`: canções de domínio público do repositório [pathawks/christmas-songs](https://github.com/pathawks/christmas-songs) (CC0).
 - `ia/`: arquivos do separador ([Spleeter](https://github.com/deezer/spleeter), da Deezer, e ONNX Runtime Web, ambos com licença MIT).

@@ -1,0 +1,4 @@
+Arquivos usados para separar instrumentos no aparelho.
+- vocals.int8.onnx e accompaniment.int8.onnx: Spleeter 2 stems, (c) Deezer SA, licença MIT. https://github.com/deezer/spleeter
+  Conversão para ONNX pelo projeto sherpa-onnx (k2-fsa).
+- ort*: ONNX Runtime Web 1.20.1, (c) Microsoft Corporation, licença MIT. https://github.com/microsoft/onnxruntime
